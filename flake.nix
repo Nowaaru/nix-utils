@@ -2,15 +2,17 @@
   description = "Description for the project";
 
   inputs = {
-    nixpkgs-master.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    nixpkgs-mirror.url = "github:nixos/nixpkgs/release-25.05";
+    nixpkgs-master.url = "github:nixos/nixpkgs/master";
+    nixpkgs-mirror.url = "github:nixos/nixpkgs/nixos-25.05";
     nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable"; # 3016b4b15d13f3089db8a41ef937b13a9e33a8df
     nurpkgs.url = "github:nix-community/NUR";
+    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 
     flake-parts.url = "github:hercules-ci/flake-parts";
     flake-utils.url = "github:numtide/flake-utils";
 
+    nix-colors.url = "github:misterio77/nix-colors";
     home-manager.url = "github:nix-community/home-manager";
   };
 
@@ -87,10 +89,10 @@
           in
             imported.extend (s: p: {
               lib = imported.lib.extend (super: prev:
-                (lib.removeAttrs lib ["teams" "maintainers"])
+                (lib.removeAttrs lib ["teams" "licenses" "maintainers"])
                 // {
                   inherit (nixpkgs-item.lib) nixosSystem;
-                  inherit (p.lib) teams maintainers;
+                  inherit (p.lib) teams maintainers licenses;
                 });
             });
         in {
