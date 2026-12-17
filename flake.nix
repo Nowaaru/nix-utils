@@ -3,17 +3,27 @@
 
   inputs = {
     nixpkgs-master.url = "github:nixos/nixpkgs/master";
-    nixpkgs-mirror.url = "github:nixos/nixpkgs/nixos-25.05";
+    nixpkgs-mirror.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable"; # 3016b4b15d13f3089db8a41ef937b13a9e33a8df
-    nurpkgs.url = "github:nix-community/NUR";
+    nurpkgs = {
+      url = "github:nix-community/NUR";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 
-    flake-parts.url = "github:hercules-ci/flake-parts";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs-lib";
+    };
     flake-utils.url = "github:numtide/flake-utils";
 
     nix-colors.url = "github:misterio77/nix-colors";
-    home-manager.url = "github:nix-community/home-manager";
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = inputs @ {
@@ -50,7 +60,7 @@
         inputs.home-manager.flakeModules.home-manager
       ];
 
-      systems = ["x86_64-linux" "aarch64-linux" "aarch64-darwin" "x86_64-darwin"];
+      systems = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];
 
       perSystem = {
         config,
@@ -63,6 +73,7 @@
       } @ systemArguments: let
         config = {
           allowUnfree = true;
+          rocmSupport = true;
           permittedInsecurePackages = [
             "dotnet-sdk-6.0.428"
             "dotnet-sdk-7.0.410"
@@ -85,7 +96,10 @@
 
         legacyPackages = let
           overlayLib = nixpkgs-item: let
-            imported = import nixpkgs-item {inherit system config;};
+            imported = import nixpkgs-item {
+              inherit system config;
+                  
+            };
           in
             imported.extend (s: p: {
               lib = imported.lib.extend (super: prev:
@@ -93,6 +107,7 @@
                 // {
                   inherit (nixpkgs-item.lib) nixosSystem;
                   inherit (p.lib) teams maintainers licenses;
+                  inherit (inputs.nixpkgs-master.lib) importService services; # ok i guess
                 });
             });
         in {
@@ -104,11 +119,30 @@
           nur = import inputs.nurpkgs {
             pkgs = self'.legacyPackages.default;
             nurpkgs = import inputs.nixpkgs {
-              inherit (flake) overlays;
               inherit system config;
             };
           };
         };
+
+          
+        packages.floorp-binary = 
+        let 
+          unw = {
+            unwrapped = legacyPackages.master.floorp-bin-unwrapped.overrideAttrs {
+              src = legacyPackages.master.fetchurl {
+                  # url = "https://github.com/Floorp-Projects/Floorp/releases/download/v12.7.0/floorp-linux-x86_64.tar.xz";
+                  url = "https://github.com/Floorp-Projects/Floorp/releases/download/v12.21.1/floorp-linux-x86_64.tar.xz";
+                  hash = "sha256-fc7cv+90eBkVOwucVBqcH09JZbByDxbV0jfTmwww1hM=";
+              };
+            }; 
+          }; 
+        in
+          legacyPackages.master.wrapFirefox unw.unwrapped {
+          };
+        # (legacyPackages.master.floorp-bin.overrideAttrs {
+        #     inherit (unw) unwrapped;
+        #     ligma-balls = true;
+        # });
 
         # Per-system attributes can be defined here. The self' and inputs'
         # module parameters provide easy access to attributes of the same
