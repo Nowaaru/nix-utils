@@ -110,8 +110,8 @@ toplevel @ {
                 ...
               } @ ctx:
                 lib.homeManagerConfiguration (let
-                  _configure = special_args: pre_program_name: let
-                    program_name = lib.strings.replaceChars ["\\." "."] ["." "/"] pre_program_name;
+                  configureWithArguments = special_args: pre_program_name: let
+                    program_name = lib.strings.replaceStrings ["\\." "."] ["." "/"] pre_program_name;
 
                     mkCfgDir = cfgDir:
                       if builtins.pathExists cfgDir
@@ -162,7 +162,8 @@ toplevel @ {
                       # directory for user data (like meta.nix, cfg, programs...)
                       root = /${usrRoot}/${usr.home.username.content};
                       # function to read .nix files from designated cfg directory (else system fallback)
-                      configure = _configure (
+                      inherit configureWithArguments;
+                      configure = configureWithArguments (
                         {
                           pkgs = _pkgs;
                           inherit (_pkgs) lib;
@@ -190,7 +191,7 @@ toplevel @ {
                   modules = let
                     usernameContent = usr.home.username.content;
                   in
-                    lib.trace extraSpecialArgs.programs [
+                    [
                       # patches below
                       {
                         # patch to add application .desktop files
@@ -207,9 +208,10 @@ toplevel @ {
                       }
 
                       (lib.attrsets.filterAttrs (k: _: !(builtins.elem k ["__"])) usr)
-                      (lib.traceVal /${usrRoot}/${usernameContent})
+                      /${usrRoot}/${usernameContent}
                     ]
-                    ++ meta.home-modules;
+                    ++ (meta.home-modules or [])
+                    ++ (usr.__.modules or []);
                 }));
           })
       ) {}

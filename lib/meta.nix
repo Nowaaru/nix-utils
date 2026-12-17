@@ -109,7 +109,7 @@ in {
           # echo "out: $out, out-dir: $OUT_DIR, src: $src, img-dir: $IMG_DIR";
           export OUT_DIR=$out/share/plymouth/themes/${name}
           export SCRIPT=$OUT_DIR/${name}.script
-          export IMG0=${(traceVal (builtins.elemAt themeOptions.image 0))}
+          export IMG0=${(builtins.elemAt themeOptions.image 0)}
           export IMG_DIR=$(dirname $(realpath $IMG0))
 
           mkdir -pv $OUT_DIR
