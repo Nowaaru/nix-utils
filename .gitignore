@@ -1,0 +1,6 @@
+# nix build links, editor state, logs and binaries never belong in the repo
+result
+result-*
+.nvim/
+*.log
+*.dll

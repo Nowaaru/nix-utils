@@ -125,6 +125,8 @@
         };
 
           
+        packages.gi = inputs'.nixpkgs.legacyPackages.callPackage ./packages/gi {};
+
         packages.floorp-binary = 
         let 
           unw = {
@@ -194,6 +196,7 @@
         homeManagerModules = {
           plasma = import ./home-modules/plasma;
         };
+        flakeModules.dev = flake-parts-lib.importApply ./modules/flake/dev.nix {inherit inputs;};
       };
     });
 }

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Refuses a commit that adds a secret (REVAMP Phase 1). Enable once per clone:
+#   git config core.hooksPath .githooks
+# gitleaks comes from utils' pinned nixpkgs; the repository's own flake is not evaluated.
+exec nix run --inputs-from nix-utils nixpkgs#gitleaks -- git --pre-commit --staged --redact --no-banner
