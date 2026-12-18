@@ -18,7 +18,7 @@ in {
 
   xdg.portal.config.common.default = "*";
   */
-  
+
   /*
   xdg.portal.config.configPackages = sessionConfigurations;
 

@@ -1,4 +1,8 @@
-{stable, pkgs, ...}: {
+{
+  stable,
+  pkgs,
+  ...
+}: {
   home.packages = with pkgs; [
     prismlauncher
   ];

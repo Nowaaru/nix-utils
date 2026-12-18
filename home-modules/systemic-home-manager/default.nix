@@ -1,8 +1,7 @@
-{}:
-{
+{}: {
   imports = [];
 
   options = {};
-  
+
   config = {};
 }

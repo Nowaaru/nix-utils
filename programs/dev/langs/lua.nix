@@ -5,8 +5,10 @@
     magick
   ];
 in {
-  home.packages = with pkgs; [
-    luajit
-    luau
-  ] ++ luaPackages;
+  home.packages = with pkgs;
+    [
+      luajit
+      luau
+    ]
+    ++ luaPackages;
 }

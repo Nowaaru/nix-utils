@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{pkgs, ...}: {
   home.shellAliases = {
     ls = "${pkgs.lsd}/bin/lsd";
   };

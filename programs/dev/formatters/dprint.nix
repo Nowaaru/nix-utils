@@ -1,6 +1,5 @@
-{ pkgs, ... }:
-{
-    home.packages = with pkgs; [
-      dprint
-    ];
+{pkgs, ...}: {
+  home.packages = with pkgs; [
+    dprint
+  ];
 }

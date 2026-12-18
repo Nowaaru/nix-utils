@@ -54,7 +54,6 @@ in
         (mkIf (cfg.enable && cfg.ui.enable) gsr-ui)
         (mkIf (cfg.enable) gsr)
 
-
         # (pkgs.runCommand "gpu-screen-recorder" {
         #     nativeBuildInputs = [pkgs.makeWrapper];
         #   } ''
@@ -83,7 +82,7 @@ in
               group = "root";
               capabilities = "cap_sys_admin+ep";
               source = "${cfg.package}/gsr-kms-server";
-            };    
+            };
             security.wrappers."gpu-screen-recorder" = lib.mkForce {
               owner = "root";
               group = "root";

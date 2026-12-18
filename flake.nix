@@ -10,7 +10,7 @@
       url = "github:nix-community/NUR";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    
+
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
 
     flake-parts = {
@@ -98,7 +98,6 @@
           overlayLib = nixpkgs-item: let
             imported = import nixpkgs-item {
               inherit system config;
-                  
             };
           in
             imported.extend (s: p: {
@@ -124,20 +123,18 @@
           };
         };
 
-          
         packages.gi = inputs'.nixpkgs.legacyPackages.callPackage ./packages/gi {};
 
-        packages.floorp-binary = 
-        let 
+        packages.floorp-binary = let
           unw = {
             unwrapped = legacyPackages.master.floorp-bin-unwrapped.overrideAttrs {
               src = legacyPackages.master.fetchurl {
-                  # url = "https://github.com/Floorp-Projects/Floorp/releases/download/v12.7.0/floorp-linux-x86_64.tar.xz";
-                  url = "https://github.com/Floorp-Projects/Floorp/releases/download/v12.21.1/floorp-linux-x86_64.tar.xz";
-                  hash = "sha256-fc7cv+90eBkVOwucVBqcH09JZbByDxbV0jfTmwww1hM=";
+                # url = "https://github.com/Floorp-Projects/Floorp/releases/download/v12.7.0/floorp-linux-x86_64.tar.xz";
+                url = "https://github.com/Floorp-Projects/Floorp/releases/download/v12.21.1/floorp-linux-x86_64.tar.xz";
+                hash = "sha256-fc7cv+90eBkVOwucVBqcH09JZbByDxbV0jfTmwww1hM=";
               };
-            }; 
-          }; 
+            };
+          };
         in
           legacyPackages.master.wrapFirefox unw.unwrapped {
           };

@@ -1,7 +1,7 @@
 {
- types,
- strings,
- ...
+  types,
+  strings,
+  ...
 }: rec {
   image = with types;
     mkOptionType {

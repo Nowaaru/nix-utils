@@ -3,7 +3,7 @@
   configure,
   ...
 }: let
-  inherit ( configure "hyprland" ) theme;
+  inherit (configure "hyprland") theme;
   defaultDunstTheme = {
     global = {
       width = 300;
@@ -40,7 +40,6 @@
     };
   };
 in {
-
   services.dunst = {
     enable = lib.mkDefault false;
     settings = defaultDunstTheme;

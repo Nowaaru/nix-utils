@@ -7,11 +7,9 @@
   cmake,
   ninja,
   pkg-config,
-
   wayland,
   wayland-scanner,
   egl-wayland,
-
   libX11,
   libXrandr,
   libXcursor,
@@ -20,10 +18,8 @@
   libXfixes,
   libXext,
   libXi,
-
   addDriverRunpath,
   wrapperDir ? "/run/wrappers/bin",
-
   ...
 }:
 with stdenv;
@@ -83,7 +79,6 @@ with stdenv;
           ]
           ++ buildInputs)
       }";
-
     in ''
       mkdir -p $out/bin/.wrapped 
       mv $out/gsr-notify $out/bin/.wrapped/

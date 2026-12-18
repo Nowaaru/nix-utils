@@ -1,7 +1,4 @@
-{
-  lib,
-  ...
-}: {
+{lib, ...}: {
   core = {
     editor = lib.mkDefault "nvim";
     pager = lib.mkDefault "delta";

@@ -1,7 +1,4 @@
-{
-  configure,
-  ...
-}: let
+{configure, ...}: let
   hypr-config = configure "hyprland";
 in {
   programs.eww = {

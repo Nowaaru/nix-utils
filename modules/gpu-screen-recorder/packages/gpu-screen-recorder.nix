@@ -97,17 +97,18 @@ with stdenv; let
           ]
           ++ buildInputs)
       }";
-    in lib.traceVal ''
-      mkdir -p $out/bin/.wrapped
-      mv $out/gpu-screen-recorder $out/bin/.wrapped/
-      makeWrapper "$out/bin/.wrapped/gpu-screen-recorder" "$out/bin/gpu-screen-recorder" \
-        --prefix LD_LIBRARY_PATH : "${libGL}/lib" \
-        --prefix LD_LIBRARY_PATH : "${libraryPath}" \
-        --prefix PATH : "${wrapperDir}" \
-        --prefix PATH : "${libraryPath}" \
-        --suffix PATH : "$out/bin"
-        --suffix PATH : "$out"
-    '';
+    in
+      lib.traceVal ''
+        mkdir -p $out/bin/.wrapped
+        mv $out/gpu-screen-recorder $out/bin/.wrapped/
+        makeWrapper "$out/bin/.wrapped/gpu-screen-recorder" "$out/bin/gpu-screen-recorder" \
+          --prefix LD_LIBRARY_PATH : "${libGL}/lib" \
+          --prefix LD_LIBRARY_PATH : "${libraryPath}" \
+          --prefix PATH : "${wrapperDir}" \
+          --prefix PATH : "${libraryPath}" \
+          --suffix PATH : "$out/bin"
+          --suffix PATH : "$out"
+      '';
 
     meta = with lib; {
       description = "A program that produces a familiar, friendly greeting";

@@ -91,11 +91,10 @@ toplevel @ {
                         else (lib.gamindustri.meta.traceVerbose "current match for '${currentFlakeString}' is null (query: ${rawUsrName})" previousClosestMatch))
                       (builtins.elemAt allInputAttributeNames 0)
                       allInputAttributeNames;
-                  in
-                    (inputs.${lib.gamindustri.meta.traceVerbose "closest matching flake id: ${closestMatchingFlakeId}" closestMatchingFlakeId} // 
-                        { 
-                            inputs = inputs.${closestMatchingFlakeId}.inputs // { self = inputs.${closestMatchingFlakeId}.outPath; };
-                        });
+                  in (inputs.${lib.gamindustri.meta.traceVerbose "closest matching flake id: ${closestMatchingFlakeId}" closestMatchingFlakeId}
+                    // {
+                      inputs = inputs.${closestMatchingFlakeId}.inputs // {self = inputs.${closestMatchingFlakeId}.outPath;};
+                    });
                 }
               ];
             };

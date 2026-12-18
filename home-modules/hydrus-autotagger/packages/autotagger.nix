@@ -118,7 +118,6 @@ stdenv.mkDerivation (finalAttrs: {
     git
   ];
 
-
   meta = {
     description = "A bodged together edit of a WD1.4 tagging tool for Hydrus Network";
     homepage = "https://github.com/Garbevoir/wd-e621-hydrus-tagger";

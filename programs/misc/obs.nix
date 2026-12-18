@@ -1,7 +1,6 @@
-{ pkgs, ... }:
-{
-    home.packages = with pkgs; [
-        obs-studio
-        obs-cli
-    ];
+{pkgs, ...}: {
+  home.packages = with pkgs; [
+    obs-studio
+    obs-cli
+  ];
 }
