@@ -32,6 +32,7 @@
   }:
     flake-parts.lib.mkFlake {inherit inputs;} ({
       config,
+      self,
       withSystem,
       flake-parts-lib,
       ...
@@ -89,6 +90,7 @@
         };
 
         legacyPackages = let
+          default = overlayLib inputs.nixpkgs;
           overlayLib = nixpkgs-item: let
             imported = import nixpkgs-item {
               inherit system config;
@@ -104,8 +106,8 @@
                 });
             });
         in {
-          default = overlayLib inputs.nixpkgs;
-          unstable = overlayLib inputs.nixpkgs;
+          inherit default;
+          unstable = default;
           stable = overlayLib inputs.nixpkgs-mirror;
           master = overlayLib inputs.nixpkgs-master;
 
@@ -121,7 +123,14 @@
       };
 
       flake = {
-        inherit lib;
+        lib = lib // {readResidents = import ./lib/residents.nix inputs.nixpkgs.lib;};
+        nixosModules = {
+          residents = ./modules/nixos/residents.nix;
+          baseline = flake-parts-lib.importApply ./modules/nixos/baseline.nix {
+            inherit self;
+            inherit (inputs) nixpkgs;
+          };
+        };
         flakeModules.dev = flake-parts-lib.importApply ./modules/flake/dev.nix {inherit inputs;};
       };
     });

@@ -25,7 +25,8 @@ in
         })
     ) {} (
       attrsets.filterAttrs (
-        k: v: v != "directory" && !(builtins.elem k ["default.nix"])
+        # residents.nix is plain data reading, exported as lib.readResidents.
+        k: v: v != "directory" && !(builtins.elem k ["default.nix" "residents.nix"])
       ) (builtins.readDir ./.)
     ))
   // metaFunctions
