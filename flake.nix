@@ -11,8 +11,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
-
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs-lib";
@@ -92,8 +90,6 @@
           '';
         };
 
-        # overlayAttrs = lib.foldlAttrs (acc: k: v: acc // { ${lib.strings.removeSuffix ".nix" k} = import builtins.readDir ./overlays);
-
         legacyPackages = let
           overlayLib = nixpkgs-item: let
             imported = import nixpkgs-item {
@@ -124,75 +120,10 @@
         };
 
         packages.gi = inputs'.nixpkgs.legacyPackages.callPackage ./packages/gi {};
-
-        packages.floorp-binary = let
-          unw = {
-            unwrapped = legacyPackages.master.floorp-bin-unwrapped.overrideAttrs {
-              src = legacyPackages.master.fetchurl {
-                # url = "https://github.com/Floorp-Projects/Floorp/releases/download/v12.7.0/floorp-linux-x86_64.tar.xz";
-                url = "https://github.com/Floorp-Projects/Floorp/releases/download/v12.21.1/floorp-linux-x86_64.tar.xz";
-                hash = "sha256-fc7cv+90eBkVOwucVBqcH09JZbByDxbV0jfTmwww1hM=";
-              };
-            };
-          };
-        in
-          legacyPackages.master.wrapFirefox unw.unwrapped {
-          };
-        # (legacyPackages.master.floorp-bin.overrideAttrs {
-        #     inherit (unw) unwrapped;
-        #     ligma-balls = true;
-        # });
-
-        # Per-system attributes can be defined here. The self' and inputs'
-        # module parameters provide easy access to attributes of the same
-        # system.
-
-        # Equivalent to  inputs'.nixpkgs.legacyPackages.hello;
       };
 
-      flake = let
-        overlays = let
-          mkOverlay = outputFunction: _: prev: (withSystem prev.stdenv.hostPlatform.system outputFunction);
-        in {
-          # The usual flake attributes can be defined here, including system-
-          # agnostic ones like nixosModule and system-enumerating ones, although
-          # those are more easily expressed in perSystem.
-          extend-lib = mkOverlay (overlayParams @ {config, ...}: {
-            inherit lib;
-          });
-
-          node-neovim = mkOverlay (overlayParams @ {config, ...}: {
-            nodePackages = config.legacyPackages.default.nodePackages // {neovim = config.packages.master.node-neovim-client;}; # config.legacyPackages.nodePackages // { neovim = final.neovim-node-client; };
-          });
-
-          stable-basedpyright = mkOverlay (overlayParams @ {config, ...}: {
-            inherit
-              (config.legacyPackages.stable)
-              basedpyright
-              lldb
-              ;
-          });
-
-          wine-update-10-2 = let
-            version = "10.2";
-          in
-            mkOverlay (overlayParams @ {config, ...}: {
-              wineWowPackages.full = config.legacyPackages.wineWowPackages.full.overrideAttrs (a:
-                a
-                // {
-                  inherit version;
-                  src = builtins.fetchurl {
-                    url = "https://dl.winehq.org/wine/source/10.x/wine-${version}.tar.xz"; #
-                    sha256 = "sha256:0gr40jnv4wz23cgvk21axb9k0irbf5kh17vqnjki1f0hryvdz44x";
-                  };
-                });
-            });
-        };
-      in {
-        inherit overlays lib;
-        homeManagerModules = {
-          plasma = import ./home-modules/plasma;
-        };
+      flake = {
+        inherit lib;
         flakeModules.dev = flake-parts-lib.importApply ./modules/flake/dev.nix {inherit inputs;};
       };
     });

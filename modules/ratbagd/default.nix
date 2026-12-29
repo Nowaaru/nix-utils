@@ -1,8 +1,0 @@
-lib: {
-  imports = [];
-
-  config = {
-  };
-
-  options = {};
-}
