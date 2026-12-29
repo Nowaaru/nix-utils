@@ -4,7 +4,6 @@
   inputs = {
     nixpkgs-master.url = "github:nixos/nixpkgs/master";
     nixpkgs-mirror.url = "github:nixos/nixpkgs/nixos-26.05";
-    nixpkgs-lib.url = "github:nix-community/nixpkgs.lib";
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable"; # 3016b4b15d13f3089db8a41ef937b13a9e33a8df
     nurpkgs = {
       url = "github:nix-community/NUR";
@@ -13,7 +12,7 @@
 
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
-      inputs.nixpkgs-lib.follows = "nixpkgs-lib";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
     };
     flake-utils.url = "github:numtide/flake-utils";
 
@@ -27,7 +26,7 @@
   outputs = inputs @ {
     flake-parts,
     home-manager,
-    nixpkgs-lib,
+    nixpkgs,
     ...
   }:
     flake-parts.lib.mkFlake {inherit inputs;} ({
@@ -37,7 +36,8 @@
       flake-parts-lib,
       ...
     }: let
-      lib = nixpkgs-lib.outputs.lib.extend (prev: final: let
+      # nixpkgs' own lib, so pkgs.lib, nixosSystem and the version label agree on one revision.
+      lib = nixpkgs.lib.extend (prev: final: let
         overrides =
           {
             flake-parts = flake-parts-lib;
