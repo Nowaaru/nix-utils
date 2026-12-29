@@ -34,7 +34,7 @@ in {
     image ? null,
     resolution ? null,
     framerate ? 50,
-  } @ params: let
+  }: let
     themeOptions =
       (evalModules {
         modules = with types;
@@ -98,7 +98,7 @@ in {
       })
         .config;
   in
-    pkgs.stdenv.mkDerivation (finalAttrs: {
+    pkgs.stdenv.mkDerivation (_finalAttrs: {
       pname = name;
       version = "1.0.0";
 
@@ -163,7 +163,7 @@ in {
       else this;
     is_attrset = builtins.isAttrs imported;
     parameters = builtins.functionArgs imported;
-    unfillableParameters = builtins.attrNames (attrsets.filterAttrs (k: v: !v && this ? k)) parameters;
+    unfillableParameters = builtins.attrNames (attrsets.filterAttrs (_k: v: !v && this ? k)) parameters;
     amtUnfillable = builtins.length unfillableParameters;
   in
     if is_attrset

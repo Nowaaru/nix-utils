@@ -1,16 +1,15 @@
 lib @ {
   mkIf,
   mkDefault,
-  mkMerge,
   mkEnableOption,
   mkOption,
   allSystems,
   systemImportArgs,
   ...
-}: baseModule @ {config, ...}: {
+}: baseModule @ {...}: {
   options = with lib.types; {
     system = mkOption {
-      type = submodule (systemModule @ {config, ...}: {
+      type = submodule ({...}: {
         imports = [];
 
         options = {
@@ -68,9 +67,9 @@ lib @ {
     };
 
     packages = mkOption {
-      type = submodule (packageModule @ {config, ...}: {
+      type = submodule ({...}: {
         readonly = mkOption {
-          type = submodule (readonlyModule @ {config, ...}: {
+          type = submodule (readonlyModule @ {...}: {
             options.enable = mkEnableOption "readonly packages for this system.";
 
             config = mkIf readonlyModule.config.enable {

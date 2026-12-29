@@ -30,7 +30,7 @@
     nixpkgs-lib,
     ...
   }:
-    flake-parts.lib.mkFlake {inherit inputs;} (flake-params @ {
+    flake-parts.lib.mkFlake {inherit inputs;} ({
       config,
       withSystem,
       flake-parts-lib,
@@ -61,14 +61,12 @@
       systems = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];
 
       perSystem = {
-        config,
         self',
         inputs',
-        final,
         pkgs,
         system,
         ...
-      } @ systemArguments: let
+      }: let
         config = {
           allowUnfree = true;
           rocmSupport = true;
@@ -96,8 +94,8 @@
               inherit system config;
             };
           in
-            imported.extend (s: p: {
-              lib = imported.lib.extend (super: prev:
+            imported.extend (_s: p: {
+              lib = imported.lib.extend (_super: _prev:
                 (lib.removeAttrs lib ["teams" "licenses" "maintainers"])
                 // {
                   inherit (nixpkgs-item.lib) nixosSystem;

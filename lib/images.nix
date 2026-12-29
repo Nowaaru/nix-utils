@@ -7,7 +7,7 @@
 }: {
   withPkgs = pkgs: {
     resizeImage = resize: imagePath:
-      pkgs.stdenv.mkDerivation (finalAttrs: {
+      pkgs.stdenv.mkDerivation (_finalAttrs: {
         pname = "resize-image-result";
         version = "1.0.0";
 
@@ -54,8 +54,8 @@
     gifToImages = {
       imagePath,
       resize ? "1280x720",
-    } @ params:
-      pkgs.stdenv.mkDerivation (finalAttrs: {
+    }:
+      pkgs.stdenv.mkDerivation (_finalAttrs: {
         pname = "gif-to-image-result";
         version = "1.0.0";
 

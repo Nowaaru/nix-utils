@@ -1,4 +1,4 @@
-importParams @ {
+{
   lib,
   flake,
   allSystems,
@@ -59,7 +59,7 @@ importParams @ {
           (lib.lists.foldl
             (acc: system:
               acc
-              ++ (lib.lists.imap0 (idx: dep: "${system}.${dep}") (lib.attrNames flake.legacyPackages.${system})))
+              ++ (lib.lists.imap0 (_idx: dep: "${system}.${dep}") (lib.attrNames flake.legacyPackages.${system})))
             [] (lib.attrNames flake.legacyPackages)));
 
       apply = value:
