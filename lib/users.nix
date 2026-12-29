@@ -171,8 +171,6 @@ toplevel @ {
                         // _extraSpecialArgs
                       );
 
-                      # programs = lib.gamindustri.programs.mkProgramTreeFromDir programs-dir;
-
                       programs = lib.throwIf ((builtins.isNull sysProgramsRoot) || !(builtins.pathExists sysProgramsRoot)) "attempt to index system programs when 'mkHomeManager.sysProgramsRoot' is not set (or does not exist)" lib.gamindustri.programs.mkProgramTreeFromDir programs-dir;
 
                       user = let
