@@ -30,14 +30,13 @@
     ...
   }:
     flake-parts.lib.mkFlake {inherit inputs;} ({
-      config,
       self,
       withSystem,
       flake-parts-lib,
       ...
     }: let
       # nixpkgs' own lib, so pkgs.lib, nixosSystem and the version label agree on one revision.
-      lib = nixpkgs.lib.extend (prev: final: let
+      lib = nixpkgs.lib.extend (_prev: final: let
         overrides =
           {
             flake-parts = flake-parts-lib;
@@ -46,14 +45,8 @@
             inherit withSystem;
           }
           // home-manager.lib;
-        gamindustri = prev.callPackageWith (final // overrides) ./lib {
-          inherit inputs flake-parts-lib;
-          flake = config.flake;
-          self = ./.;
-          lib = final // overrides;
-        };
       in
-        overrides // {inherit gamindustri;});
+        overrides // import ./compat.nix final);
     in rec {
       imports = [
         inputs.home-manager.flakeModules.home-manager
