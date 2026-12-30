@@ -203,9 +203,13 @@ def check(flakes):
     with tempfile.TemporaryDirectory(prefix="gi-check-") as scratch:
         for i, flake in enumerate(flakes):
             # --override-input alone keeps utils' inputs from the participant's old lock; a candidate lock written
-            # by `nix flake update` takes them from next, as a real re-pin would. The participant's lock is untouched.
+            # by `nix flake update` takes them from next, as a real re-pin would. It also re-pins local path inputs
+            # (a registry's residents), so they are checked as they are now. The participant's lock is untouched.
+            nodes, root = load_lock(flake)
+            local = [n for n, t in nodes[root].get("inputs", {}).items()
+                     if isinstance(t, str) and nodes[t].get("locked", {}).get("type") == "path"]
             lock = os.path.join(scratch, f"{i}.lock")
-            relock = run(*NIX, "flake", "update", UTILS, "--flake", flake, "--override-input", UTILS,
+            relock = run(*NIX, "flake", "update", UTILS, *local, "--flake", flake, "--override-input", UTILS,
                          f"git+file://{repo}?ref={CANDIDATE}", "--output-lock-file", lock)
             if relock.returncode:
                 sys.stderr.write(relock.stderr)
