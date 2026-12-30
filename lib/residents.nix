@@ -1,6 +1,6 @@
 # Reads a residents tree: every directory that has an identity.toml. Data only; no resident code runs.
 # Returns { accounts = { <name> = identity; }; problems = { <name> = "why it is skipped"; }; }
-# Exported as lib.readResidents; lib/default.nix skips this file.
+# Exported as lib.readResidents.
 lib: source: let
   shells = ["bash" "fish" "nushell" "zsh"];
   problem = name: id: let
