@@ -17,7 +17,7 @@ input that brings it in, in the flake that declares that input:
     # drift: own nixpkgs, keyed to its binary cache
     some-input.url = "...";
 """
-import json, os, re, subprocess, sys, time
+import json, os, re, subprocess, sys, tempfile, time
 
 UTILS = "gamindustri-utils"
 CANDIDATE = "next"
@@ -199,23 +199,42 @@ def check(flakes):
     gap = (new["lastModified"] - old["lastModified"]) // 86400
     print(f"candidate {CANDIDATE} {short(revs[CANDIDATE])} (baseline {short(revs['baseline'])}): "
           f"nixpkgs {short(old['rev'])} -> {short(new['rev'])}, {gap} days newer")
-    override = ["--override-input", UTILS, f"git+file://{repo}?ref={CANDIDATE}", "--no-write-lock-file"]
     failed = []
-    for flake in flakes:
-        targets = []
-        for attr, output in (("nixosConfigurations", "config.system.build.toplevel"),
-                             ("homeConfigurations", "activationPackage")):
-            names = run(*NIX, "eval", "--json", f"{flake}#{attr}", "--apply", "builtins.attrNames", *override)
-            if names.returncode == 0:
-                targets += [f"{flake}#{attr}.{n}.{output}" for n in json.loads(names.stdout)]
-            elif "does not provide attribute" not in names.stderr:
-                sys.stderr.write(names.stderr)
-                failed.append(f"{flake}#{attr}")
-        if not targets:
-            continue
-        print(f"building {' '.join(targets)}", flush=True)
-        if subprocess.run([*NIX, "build", "--no-link", *override, *targets]).returncode:
-            failed += targets
+    with tempfile.TemporaryDirectory(prefix="gi-check-") as scratch:
+        for i, flake in enumerate(flakes):
+            # --override-input alone keeps utils' inputs from the participant's old lock; a candidate lock written
+            # by `nix flake update` takes them from next, as a real re-pin would. The participant's lock is untouched.
+            lock = os.path.join(scratch, f"{i}.lock")
+            relock = run(*NIX, "flake", "update", UTILS, "--flake", flake, "--override-input", UTILS,
+                         f"git+file://{repo}?ref={CANDIDATE}", "--output-lock-file", lock)
+            if relock.returncode:
+                sys.stderr.write(relock.stderr)
+                failed.append(flake)
+                continue
+            with open(lock) as f:
+                written = json.load(f)
+            nodes = written["nodes"]
+            base = utils_node(nodes, written["root"]).get("inputs", {}).get("nixpkgs")
+            got = nodes[base]["locked"].get("rev") if isinstance(base, str) else None
+            if got != new["rev"]:
+                print(f"gi: {flake}'s candidate lock has nixpkgs {short(got)}, not {CANDIDATE}'s {short(new['rev'])}")
+                failed.append(flake)
+                continue
+            candidate = ["--reference-lock-file", lock, "--no-write-lock-file"]
+            targets = []
+            for attr, output in (("nixosConfigurations", "config.system.build.toplevel"),
+                                 ("homeConfigurations", "activationPackage")):
+                names = run(*NIX, "eval", "--json", f"{flake}#{attr}", "--apply", "builtins.attrNames", *candidate)
+                if names.returncode == 0:
+                    targets += [f"{flake}#{attr}.{n}.{output}" for n in json.loads(names.stdout)]
+                elif "does not provide attribute" not in names.stderr:
+                    sys.stderr.write(names.stderr)
+                    failed.append(f"{flake}#{attr}")
+            if not targets:
+                continue
+            print(f"building {' '.join(targets)}", flush=True)
+            if subprocess.run([*NIX, "build", "--no-link", *candidate, *targets]).returncode:
+                failed += targets
     for target in failed:
         print(f"FAILED {target}")
     if not failed:
