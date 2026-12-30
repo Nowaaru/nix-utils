@@ -11,6 +11,7 @@
     environment.etc."gamindustri/baseline.json".text = builtins.toJSON {
       utils = self.rev or "dirty";
       nixpkgs = nixpkgs.rev;
+      inherit (nixpkgs) lastModified;
       mesa = config.hardware.graphics.package.version;
       glibc = config.hardware.graphics.package.stdenv.cc.libc.version;
     };

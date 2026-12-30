@@ -2,7 +2,9 @@
   description = "Description for the project";
 
   inputs = {
+    # drift: the `master` package set, for packages the baseline does not have yet
     nixpkgs-master.url = "github:nixos/nixpkgs/master";
+    # drift: the `stable` package set (the current release)
     nixpkgs-mirror.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable"; # 3016b4b15d13f3089db8a41ef937b13a9e33a8df
     nurpkgs = {
@@ -123,6 +125,10 @@
             inherit self;
             inherit (inputs) nixpkgs;
           };
+        };
+        homeModules.baseline = flake-parts-lib.importApply ./modules/home/baseline.nix {
+          inherit self;
+          inherit (inputs) nixpkgs;
         };
         flakeModules.dev = flake-parts-lib.importApply ./modules/flake/dev.nix {inherit inputs;};
       };
